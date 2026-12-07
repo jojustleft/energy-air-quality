@@ -19,7 +19,7 @@ FROM (
         primary_fuel,
         lon,
         lat,
-        ST_Point(lat, lon) AS coord
+        ST_Point(lon, lat) AS coord
     FROM {{ ref('stg_power_plants') }}
 ) p
 JOIN (
@@ -27,7 +27,7 @@ JOIN (
         id,
         lat,
         lon,
-        ST_Point(lat, lon) AS coord
+        ST_Point(lon, lat) AS coord
     FROM {{ ref('stg_locations') }}
 ) l
 -- To avoid very large tables, we include power plants within 100 km only
