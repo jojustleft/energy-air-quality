@@ -3,9 +3,12 @@ init: # Create virtual environment and install all requirements
 	uv venv --clear
 	uv sync
 
+init_jupyter:
+	cd eda && uv venv --clear && uv sync --locked
+
 .PHONY: jupyter
-jupyter:
-	uv run jupyter lab
+jupyter: init_jupyter
+	source eda/.venv/bin/activate && uv run jupyter lab --ServerApp.default_url=/lab/tree/eda
 
 .PHONY: build
 build:
