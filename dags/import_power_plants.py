@@ -23,7 +23,7 @@ def setup_db(db_name, target_table):
         ''')
 
         rows_after = conn.sql('''SELECT COUNT(*) AS num_rows from query_table($table)''',
-                              params={'table': f'raw.{target_table}'}).pl()['num_rows'][0]
+                              params={'table': f'raw.{target_table}'}).fetchall()[0][0]
 
     print(f'There are currently {rows_after} rows in raw.{target_table}')
 
