@@ -1,0 +1,36 @@
+energy_air_quality:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      schema: staging
+      path: "{{ env_var('DUCKDB_FOLDER', '../data') }}/{{ env_var('DUCKDB_FILENAME', 'aq_raw.db') }}"
+      extensions:
+        - spatial
+
+    # Keep in mind the port number, this will only work inside the Docker network
+    # Unrestrained prod run. Better for bespoke docker runs
+    prod:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_FOLDER', '../data') }}/{{ env_var('DUCKDB_FILENAME', 'aq_raw.db') }}"
+      extensions:
+        - spatial
+      attach:
+        - type: postgres
+          path: "dbname={{ env_var('WAREHOUSE_DB') }} host={{ env_var('WAREHOUSE_HOST')}} port=5432 user={{ env_var('WAREHOUSE_USER') }} password={{ env_var('WAREHOUSE_PASSWORD') }}"
+          alias: warehouse
+
+    # Restricted version of prod. Made to prevent 137 errors when running the dbt DAG
+    dag:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_FOLDER', '../data') }}/{{ env_var('DUCKDB_FILENAME', 'aq_raw.db') }}"
+      threads: 2
+      settings:
+        memory_limit: '2GB'
+        preserve_insertion_order: false
+      extensions:
+        - spatial
+      attach:
+        - type: postgres
+          path: "dbname={{ env_var('WAREHOUSE_DB') }} host={{ env_var('WAREHOUSE_HOST')}} port=5432 user={{ env_var('WAREHOUSE_USER') }} password={{ env_var('WAREHOUSE_PASSWORD') }}"
+          alias: warehouse

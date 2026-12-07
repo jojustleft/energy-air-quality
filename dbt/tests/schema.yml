@@ -7,3 +7,5 @@ data_tests:
     description: Check if air quality station coordinates differ significantly between historical S3 readings and API info.
   - name: assert_one_id_per_parameter
     description: Check if there are multiple air quality location sensors for any given parameter.
+  - name: assert_non_overlapping_sensors
+    description: Check if any multiple sensors for a given location and measured parameter have overlap in usage timeline.
