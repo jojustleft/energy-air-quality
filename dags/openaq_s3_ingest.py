@@ -44,13 +44,14 @@ def fetch_missing_files(db_name, target_table, location, year):
         """)
 
         # Get list of files not in local storage
-        files_missing = conn.sql(f'''
+        files_missing_raw = conn.sql(f'''
         SELECT file
         FROM glob('s3://openaq-data-archive/records/csv.gz/locationid={location}/year={year}/*/*.csv.gz')
         WHERE file NOT IN (SELECT DISTINCT filename FROM raw.{target_table})
-        ''').pl()['file'].to_list()
+        ''').fetchall()
 
-    return files_missing
+    # Flatten Nx1 sized data to list
+    return [el[0] for el in files_missing_raw]
 
 def ingest_s3(db_name, target_table, location, year, files_missing):
     import duckdb
@@ -67,7 +68,7 @@ def ingest_s3(db_name, target_table, location, year, files_missing):
                 """)
 
                 rows_before = conn.sql('''SELECT COUNT(*) AS num_rows from query_table($table)''',
-                                       params={'table': f'raw.{target_table}'}).pl()['num_rows'][0]
+                                       params={'table': f'raw.{target_table}'}).fetchall()[0][0]
     
                 # Read S3 into DuckDB
                 conn.sql(f'''
@@ -88,14 +89,14 @@ def ingest_s3(db_name, target_table, location, year, files_missing):
                 ''', params={'files': files_missing})
     
                 rows_after = conn.sql('''SELECT COUNT(*) AS num_rows from query_table($table)''',
-                                      params={'table': f'raw.{target_table}'}).pl()['num_rows'][0]
+                                      params={'table': f'raw.{target_table}'}).fetchall()[0][0]
     
                 added_rows = rows_after - rows_before
                 print(f'Location {location} - {year}: Added {added_rows} rows')
         except FileNotFoundError as e:
             print(f'Location {location} - {year}: File not found!', e)
 
-@dag("ingest_openaq_s3", 
+@dag("ingest_openaq_s3",
      schedule=None,
      catchup=False,
      start_date=datetime(2026, 1, 1),
