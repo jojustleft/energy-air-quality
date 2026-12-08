@@ -2,6 +2,11 @@
 
 This repository contains an end-to-end analysis on the impact of power plant fuel usage on air quality readings. We want to find out if readings of sulfur oxides (SOx), nitrogen oxides (NOx) and particulate matter (PM) differ considerably depending on which power plants are close by.
 
+![Dashboard preview](media/dashboard_preview.png)
+
+This project was developed with only Germany as the use case, but other locations can be easily set up by changing the the environment variables the ELT reads from.
+
+
 
 ## Data sources
 
@@ -78,7 +83,7 @@ Afterwards, dbt will handle the transformation step. There are 3 layers:
  - `mart`: final tables for the dashboard, including a monthly aggregation.
 
 
-## Configuring and running the ELT
+## Getting started
 
 OpenAQ locations and years of data can be set with the `LOCATIONS` and `YEARS` environment values. Afterwards the extract and load steps can be run with docker compose:
 
