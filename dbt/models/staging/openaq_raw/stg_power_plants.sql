@@ -7,4 +7,4 @@ SELECT
     cast(latitude as double precision) as lat,
     cast(longitude as double precision) as lon,
     cast(primary_fuel as varchar) as primary_fuel
-FROM {{ source('openaq_raw', 'power_plants') }}
+FROM {{ source('aq_raw', 'power_plants') }}
