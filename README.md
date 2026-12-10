@@ -7,7 +7,6 @@ This repository contains an end-to-end analysis on the impact of power plant fue
 This project was developed with only Germany as the use case, but other locations can be easily set up by changing the the environment variables the ELT reads from.
 
 
-
 ## Data sources
 
 This project uses the following datasets for its analysis:
@@ -71,7 +70,9 @@ The original set included close to 650 entries, narrowed down to 150 for the fin
 
 ## Architecture
 
-Data ingestion is made through Airflow DAGs. These are:
+This project is made up of three steps: ingestion, transformation and BI.
+
+Data ingestion is made through Airflow DAGs, available in `dags/`. These are:
  - `import_power_plants.py`: Reads the Global Power Plant Database csv file in `./data` and imports it to DuckDB;
  - `openaq_location_info.py`: Obtains OpenAQ station info from the API. Skips entries already obtained;
  - `openaq_s3_ingest.py`: Obtains historical OpenAQ readings for a given station and year. Skips days already obtained;
@@ -82,6 +83,11 @@ Afterwards, dbt will handle the transformation step. There are 3 layers:
  - `intermediate`: performs data cleaning and time aggregation (hourly to daily);
  - `mart`: final tables for the dashboard, including a monthly aggregation.
 
+A high level overview of the data modeling performed with dbt can be seen in this diagram:
+
+![dbt data modeling overview](media/dbt_models.png)
+
+The mart layer is then consumed by a Metabase dashboard. Unfortunately, at the time of writing, exporting dashboard code is a paid feature and therefore not included in this repository. Queries used to make each visualization, available in `bi_queries/`, are provided as the next best thing (one file per visualization).
 
 ## Getting started
 

@@ -1,7 +1,7 @@
 WITH 
     measurements AS (
         SELECT *
-        FROM {{ source('openaq_raw', 'measurements') }}
+        FROM {{ source('aq_raw', 'measurements') }}
     ),
     renamed AS (
         SELECT

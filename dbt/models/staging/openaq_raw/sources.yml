@@ -1,9 +1,7 @@
 sources:
-  - name: openaq_raw
+  - name: aq_raw
     description: >
-      Open AQ data obtained from S3 (historical measurement data using ingest_openaq_s3 DAG) 
-      and the API (location info using openaq_location_info DAG).
-      Contains measurements for 2020-2023.
+      Raw ingestion data
     database: aq_raw
     schema: raw
     tables:
