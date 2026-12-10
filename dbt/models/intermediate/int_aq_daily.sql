@@ -11,6 +11,6 @@ SELECT
     quantile_cont(measurement, 0.95) AS p95,
     MAX(measurement) AS max,
     COUNT (DISTINCT ts_utc) FILTER (WHERE measurement IS NOT NULL) AS logged_hours
-FROM {{ ref('int_measurements') }}
+FROM {{ ref('int_measurements_clean') }}
 GROUP BY date_utc, location_id, units, parameter
 ORDER BY date_utc, location_id

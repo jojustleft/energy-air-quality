@@ -5,5 +5,5 @@ SELECT
     ts_utc,
     location_id,
     measurement
-FROM {{ ref('int_measurements') }}
+FROM {{ ref('int_measurements_clean') }}
 WHERE measurement < 0

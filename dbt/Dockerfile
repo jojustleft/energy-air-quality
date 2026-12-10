@@ -11,6 +11,7 @@ COPY dbt_project.yml profiles.yml packages.yml ./
 COPY macros ./macros
 COPY models ./models
 COPY tests ./tests
+COPY seeds ./seeds
 
 RUN uv run dbt deps
 
