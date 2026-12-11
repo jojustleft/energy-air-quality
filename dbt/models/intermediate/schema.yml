@@ -3,7 +3,7 @@ version: 2
 models:
   - name: int_measurements
     description: |
-      Fact table containing Open AQ S3 historical location readings (clean data).
+      Fact table containing Open AQ S3 historical location readings (no duplicates, some columns removed).
     columns:
       - name: ts_utc
         description: Timestamp of a given measurement (UTC), hourly
@@ -21,6 +21,37 @@ models:
         data_type: varchar
       - name: measurement
         description: Value of the metric
+        data_type: double precision
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - ts_utc
+              - location_id
+              - parameter
+  - name: int_measurements_clean
+    description: |
+      Fact table containing Open AQ S3 historical location readings (declared anomalies are overriden).
+    columns:
+      - name: ts_utc
+        description: Timestamp of a given measurement (UTC), hourly
+        data_type: timestamp
+      - name: location_id
+        description: Open AQ monitoring station location Id
+        data_type: integer
+        tests:
+          - not_null
+      - name: parameter
+        description: Metric being measured by the sensor
+        data_type: varchar
+      - name: units
+        description: Parameter's unit type
+        data_type: varchar
+      - name: is_overriden
+        description: Whether or not the measurement was overriden by random noise
+        data_type: varchar
+      - name: measurement
+        description: Value of the metric (or random noise, if is_overriden = true)
         data_type: double precision
     tests:
       - dbt_utils.unique_combination_of_columns:

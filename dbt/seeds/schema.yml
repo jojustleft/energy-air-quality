@@ -1,0 +1,13 @@
+seeds:
+  - name: sensor_anomalies
+    config:
+      delimiter: ","
+      column_types:
+        location_id: integer
+        sensor_id: integer
+        parameter: varchar
+        anomaly_start: timestamp
+        anomaly_end: timestamp
+        baseline_start: timestamp
+        baseline_end: timestamp
+        reason: varchar
